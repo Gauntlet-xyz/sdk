@@ -18,6 +18,7 @@ export const CHAIN_NAMES: Record<number, string> = {
   42161: 'arbitrum',
   10: 'optimism',
   5042: 'arc',
+  56: 'bsc',
 };
 
 // Approximate 3-day block lookback per chain based on avg block time.
@@ -27,6 +28,7 @@ export const BLOCKS_3_DAYS: Record<number, bigint> = {
   42161: 1_036_800n,
   10: 129_600n,
   5042: 518_400n,
+  56: 576_000n,
 };
 export const DEFAULT_BLOCKS_3_DAYS = 129_600n;
 
