@@ -39,6 +39,26 @@ describe('apiGet base resolution', () => {
     expect(urls).toEqual(['https://api.example.com/health']);
   });
 
+  it('uses the default API URL when the browser has an opaque origin', async () => {
+    vi.stubGlobal('location', { origin: 'null' });
+    const { fetch, urls } = captureFetch();
+    const api = new GauntletApi({ fetch });
+
+    await api.health();
+
+    expect(urls).toEqual(['https://api.gauntlet.xyz/health']);
+  });
+
+  it('keeps an absolute API proxy prefix when the browser has an opaque origin', async () => {
+    vi.stubGlobal('location', { origin: 'null' });
+    const { fetch, urls } = captureFetch();
+    const api = new GauntletApi({ apiUrl: 'https://api.example.com/gauntlet/', fetch });
+
+    await api.vaults({ limit: 20 });
+
+    expect(urls).toEqual(['https://api.example.com/gauntlet/v1/vaults?limit=20']);
+  });
+
   it('throws a descriptive error for a relative apiUrl outside a browser', async () => {
     const { fetch } = captureFetch();
     const api = new GauntletApi({ apiUrl: '/gauntlet-api', fetch });

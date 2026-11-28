@@ -25,14 +25,16 @@ export async function apiGet<T>(
   // Concatenate instead of `new URL(path, base)`: the paths are absolute, so
   // URL resolution would silently drop any path prefix on a proxy apiUrl.
   const base = (config.apiUrl ?? DEFAULT_API_URL).replace(/\/+$/, '');
+  const isAbsolute = /^[a-z][a-z0-9+.-]*:\/\//i.test(base);
   // Relative bases resolve against the browser origin.
   const origin = (globalThis as { location?: { origin: string } }).location?.origin;
-  if (origin === undefined && !/^[a-z][a-z0-9+.-]*:\/\//i.test(base)) {
+  if (origin === undefined && !isAbsolute) {
     throw new Error(
       `relative apiUrl "${base}" requires a browser origin; pass an absolute apiUrl outside the browser`
     );
   }
-  const url = new URL(base + path, origin);
+  // Opaque browser origins are "null", which is not a valid URL base.
+  const url = new URL(base + path, isAbsolute ? undefined : origin);
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined) url.searchParams.set(key, String(value));
   }
