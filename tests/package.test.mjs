@@ -58,6 +58,7 @@ test('Node16 and NodeNext resolve ESM and CommonJS declarations', () => {
     for (const extension of ['cts', 'mts']) {
       writeFileSync(join(fixture, `consumer.${extension}`), consumer);
     }
+    // Resolve ambient types from the standalone consumer fixture.
     for (const mode of ['Node16', 'NodeNext']) {
       execFileSync(process.execPath, [
         require.resolve('typescript/bin/tsc'),
@@ -68,7 +69,7 @@ test('Node16 and NodeNext resolve ESM and CommonJS declarations', () => {
         '--noEmit',
         join(fixture, 'consumer.cts'),
         join(fixture, 'consumer.mts'),
-      ], { stdio: 'pipe' });
+      ], { cwd: fixture, stdio: 'inherit' });
     }
   } finally {
     rmSync(fixture, { recursive: true, force: true });
