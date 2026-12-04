@@ -188,6 +188,8 @@ export interface paths {
          *     All monetary metrics include a `usd` field (null when pricing is unavailable). `value.usd` and `pending_deposit_assets.usd` use the current spot price. `cost_basis.usd` and `pnl.realized.usd` are computed by replaying on-chain events against the token's historical price series — the same method used by `GET /v1/users/{wallet}/positions/{vault_id}`. `pnl.unrealized.usd`, `pnl.total.usd`, and `roi_pct.usd` are derived from those.
          *
          *     Cursor-paginated on internal position ID. Default page size 100, max 500.
+         *
+         *     A wallet whose event history in the page's vaults is too long to replay (fee recipients, high-frequency depositors) is refused with `422 HISTORY_TOO_LARGE`; the error message states the bound.
          */
         get: operations["get_user_all_positions"];
         put?: never;
@@ -208,6 +210,8 @@ export interface paths {
         /**
          * Get user position in a specific vault
          * @description Returns the current position snapshot for a wallet in a single vault. Historical points live on `/positions/{vault_id}/timeseries`.
+         *
+         *     A position whose event history is too long to replay is refused with `422 HISTORY_TOO_LARGE`; the error message states the bound.
          */
         get: operations["get_user_vault_position"];
         put?: never;
@@ -1467,7 +1471,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Invalid cursor */
+            /** @description Invalid cursor, or event history too large to replay */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1512,6 +1516,15 @@ export interface operations {
             };
             /** @description Position not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Event history too large to replay */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
